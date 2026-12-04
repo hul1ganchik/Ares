@@ -22,7 +22,7 @@ skills read the same file and are otherwise independent.
 | Cadence | Weekly, Mondays |
 | Window | expiring `today + 1` through `today + 7`, inclusive |
 | Scope | `Status` is exactly `Activated`; `Assigned` is numeric and `< Purchased` |
-| Customers | all of them — no customer is filtered out |
+| Customers | all except `Venn DEV` (see **Excluded customers**) |
 | Time zone | America/New_York |
 
 ## Where things get posted
@@ -119,6 +119,7 @@ Select rows where **all** of:
 - `Status` is exactly `Activated`
 - `Assigned` is numeric (not blank — see above)
 - `Assigned` < `Purchased`
+- `Customer` is not an excluded customer (below)
 
 `Renewal date` is the expiration date: it is the last day of the current term, used exactly
 as given. Do not add or subtract a day and do not parse it as an instant and convert time
@@ -133,6 +134,19 @@ two cases apart.
 Collapse exact duplicates on customer + product + term + purchased + assigned + expiration
 date; the source does contain repeated identical rows. Sort by expiration date ascending,
 then customer, then product.
+
+## Excluded customers
+
+Skip every row whose `Customer` is exactly **`Venn DEV`**. It is an internal development
+tenant, so unused seats on it are not waste to act on.
+
+Match the **whole field, trimmed, ignoring case** — never a prefix or substring. The export
+also contains `Venn`, `Venn Professional Services` and `Venn DEV`; a `startswith("Venn")`
+or `"Venn" in customer` test would silently drop all three, and `Venn` alone is a large
+real customer. Compare `customer.strip().casefold() == "venn dev"`.
+
+No other customer is excluded. `sandbox` and `TestC` look internal but have not been
+confirmed as such, so they stay in.
 
 ## Step 4 — Report
 
