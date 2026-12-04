@@ -19,7 +19,8 @@ skills read the same file and are otherwise independent.
 |---|---|
 | Source folder | Google Drive folder id `1oi5lb53mF7SCzIMvi8ryCFtTRHOluO1G` ("Arrow Reports") |
 | Source file | newest `ArrowSubscriptions_YYYY-MM-DD.xlsx` in that folder |
-| Window | expiring `today` through `today + 7`, inclusive |
+| Cadence | Weekly, Mondays |
+| Window | expiring `today + 1` through `today + 7`, inclusive |
 | Scope | `Status` is exactly `Activated`; `Assigned` is numeric and `< Purchased` |
 | Customers | all of them — no customer is filtered out |
 | Time zone | America/New_York |
@@ -102,9 +103,15 @@ is a real finding (purchased seats, none assigned).
 Determine today's date in America/New_York.
 
 ```
-WINDOW_START = today
+WINDOW_START = today + 1 day
 WINDOW_END   = today + 7 days
 ```
+
+The window starts at **+1, not today**. It runs weekly on Mondays, and consecutive
+`+1..+7` windows tile without overlapping, so no subscription is reported twice. Starting
+at today instead would put every Monday-expiring line in two consecutive reports — and
+would report it on the morning it expires, which is too late to act on. Notice given is 1
+to 7 days.
 
 Select rows where **all** of:
 
@@ -175,7 +182,10 @@ not act on it; mention it in your closing summary instead.
   report can only ever speak for the ~30% that do. If the export starts populating
   `Assigned` everywhere, expect the row count to rise sharply — that is new data, not a
   new bug.
-- **Overlapping windows.** A 0-to-7-day window does not tile: run weekly, items appear in
-  one or two consecutive reports; run daily, an item appears up to 7 times. Unlike
-  `o365-renewal-alert`, repetition here may be wanted, since the finding stays actionable
-  until the seats are cut. Decide cadence with that in mind.
+- **Short notice near the end of the window.** The windows tile, so nothing repeats, but a
+  line expiring the day after a run gets only one day's warning. That is inherent to a
+  7-day horizon checked weekly. If more lead time is needed, the window has to shift
+  forward the way `o365-renewal-alert`'s does, at the cost of no longer meaning "the next
+  7 days".
+- **Off-schedule runs break the tiling.** An ad-hoc run on a non-Monday overlaps the
+  regular windows and can double-report. Prefer letting the schedule do the work.
