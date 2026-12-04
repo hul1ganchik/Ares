@@ -29,13 +29,16 @@ skills read the same file and are otherwise independent.
 
 | What | Where |
 |---|---|
-| A findings report | ask the caller, or whatever destination they named |
+| A findings report | channel `C0C926FQLCF` (#o365-license-change-requests) |
 | Any failure or guard trip | **DM to `UGNM6MNKC`** (Alex Pinsker) |
 
-This skill has **no standing channel of its own**. When run ad hoc, return the table to the
-caller. When a scheduled Routine runs it, that Routine's prompt names the destination. Do
-not post to `#o365-license-change-requests` unless explicitly told to — that channel
-belongs to `o365-renewal-alert`, and mixing two different reports there is confusing.
+This report shares `#o365-license-change-requests` with `o365-renewal-alert`. They are
+different reports, so make this one unmistakable: it leads with the `:mag:` emoji and the
+words "unused licenses", where the renewal alert leads with `:calendar:` and "annual
+subscription renewal". Never merge the two into one message.
+
+When a caller names a different destination, use theirs and say so in the closing summary.
+Failures always go to the DM, never to the channel.
 
 Begin every failure DM with `:warning: *Unused seats check could not run*`.
 
